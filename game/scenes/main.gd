@@ -640,7 +640,7 @@ func _break_rule(id: String) -> void:
 func _open_shop() -> void:
 	state = SHOP
 	_action.enabled = false
-	_hint.text = "Click a charm on the machine to move or sell it"
+	_hint.text = "Click a charm to move or sell it"
 	shop.open(run)
 	_bubble.visible = false
 	shop.visible = true

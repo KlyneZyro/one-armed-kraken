@@ -4,6 +4,8 @@ A single-player 2D roguelike about a slot machine and the six House Rules bolted
 Every few dives you snap one of those rules in half, for good, and the whole machine plays differently.
 Made in Godot 4.8 with GDScript. No real money, no paid spins.
 
+**Play it: https://one-armed-kraken.vercel.app**
+
 ![Gameplay](docs/cover.jpg)
 
 ## The idea
