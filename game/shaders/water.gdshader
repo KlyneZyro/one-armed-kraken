@@ -3,6 +3,7 @@ shader_type canvas_item;
 uniform float depth = 0.0;
 uniform float surge = 0.0;
 uniform float gloom = 0.0;
+uniform bool simple = false;  // set by main.gd when the frame rate is low
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float vnoise(vec2 p) {
@@ -23,6 +24,7 @@ void fragment() {
 	float lamp = smoothstep(0.55, 0.9, wreck.r - wreck.b);
 	wreck.rgb *= mix(0.42, 1.0, smoothstep(0.45, 0.75, UV.y));
 	vec3 col = mix(water, wreck.rgb * mix(tint, vec3(1.2, 1.0, 0.8), lamp) * (0.85 + 0.12 * sin(TIME * 5.0) * lamp), wreck.a);
+	if (!simple) {
 	// caustics crawl over the floor only
 	vec2 q = vec2(UV.x * 9.0, 5.0 / max(UV.y - 0.35, 0.05));
 	float c = pow(1.0 - abs(2.0 * vnoise(q + TIME * 0.25) - 1.0), 7.0) * pow(1.0 - abs(2.0 * vnoise(q * 1.3 - TIME * 0.2) - 1.0), 2.0);
@@ -32,6 +34,7 @@ void fragment() {
 	float a = atan(d.x, d.y) * 9.0;
 	float ray = vnoise(vec2(a + TIME * 0.10, 0.0)) * vnoise(vec2(a * 2.3 - TIME * 0.16, 4.0));
 	col += top * smoothstep(0.22, 0.8, ray) * (1.0 - smoothstep(0.1, 1.05, UV.y)) * (1.0 - 0.38 * depth) * (1.1 + surge * 2.0);
+	}
 	col += vec3(1.0, 0.66, 0.25) * surge * 0.35 * (1.0 - length(UV - vec2(0.47, 0.5)));
 	col *= 1.0 - 0.75 * smoothstep(0.45, 1.05, length((UV - 0.5) * vec2(1.15, 1.0)));
 	COLOR = vec4(col * (1.0 - 0.72 * gloom), 1.0);

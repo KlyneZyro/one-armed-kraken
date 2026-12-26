@@ -22,6 +22,7 @@ var tilted := false
 var best_spin := 0
 var inked: Array = []
 var reroll_cost := 1
+var teaching := false           ## first spin must need exactly the shove the tutorial explains
 
 
 func _init(run_seed := 0) -> void:
@@ -68,8 +69,9 @@ func spin() -> void:
 	for c in 5: stops[c] = rng.randi() % strips[c].size()
 	# The first dive teaches shoving, so every spin there has a line at most one shove away.
 	if dive == 0:
-		while best_shove().is_empty() and find_total() == 0:
+		while (best_shove().is_empty() and find_total() == 0) or (teaching and (find_total() > 0 or best_shove().is_empty())):
 			for c in 5: stops[c] = rng.randi() % strips[c].size()
+	teaching = false
 	inked.clear()
 	if boss() == "ink":
 		while inked.size() < 4:

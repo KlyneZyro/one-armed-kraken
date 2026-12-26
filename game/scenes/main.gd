@@ -28,6 +28,8 @@ var _title: Control
 var _end: Control
 var _shade: ColorRect
 var _bubble_tween: Tween
+var coach: Coach
+var _drawn_slow := 0.0
 
 @onready var machine: Machine = $Machine
 @onready var lever: Lever = $Lever
@@ -79,12 +81,16 @@ func _build_overlay() -> void:
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	var x := 22.0
-	for q: Array in [["SOUND", _toggle_mute, "ON"], ["SPEED", _toggle_speed, "x1"], ["PREVIEW", _toggle_maths, "OFF"]]:
+	var y := 786.0
+	for q: Array in [["HOW TO PLAY", _help, ""], ["SOUND", _toggle_mute, "ON"], ["SPEED", _toggle_speed, "x1"], ["PREVIEW", _toggle_maths, "OFF"]]:
 		var b := BrassButton.make(q[0], "teal", 17, q[2])
-		UI.put(overlay, b, Rect2(x, 800, 122, 74))
+		UI.put(overlay, b, Rect2(x, y, 186, 74))
 		b.plate.modulate = Color(0.75, 0.85, 0.85)
 		b.pressed.connect((q[1] as Callable).bind(b))
-		x += 128.0
+		x += 192.0
+		if x > 300.0:
+			x = 22.0
+			y += 82.0
 
 	var tip := _box(Color("0a1c22f2"), UI.GOLD)
 	_tip = tip[0]
@@ -109,6 +115,11 @@ func _build_overlay() -> void:
 		b.pressed.connect(_menu_pick.bind(q[0]))
 		_menu.add_child(b)
 	_menu.visible = false
+	coach = Coach.new()
+	add_child(coach)
+
+
+func _help(_b: BrassButton) -> void: coach.toggle_page()
 
 
 func _box(bg: Color, border: Color) -> Array:
@@ -175,9 +186,13 @@ func _enter_title() -> void:
 	t.tween_property(logo, "rotation", -0.014, 2.2).set_trans(Tween.TRANS_SINE)
 	UI.put(_title, UI.label("A slot machine with six rules. Break them.", 40, UI.CREAM, UI.BOLD, 12), Rect2(460, 556, 1000, 60))
 	var b := BrassButton.make("DIVE IN", "red", 56)
-	UI.put(_title, b, Rect2(740, 690, 440, 150))
+	UI.put(_title, b, Rect2(740, 660, 440, 150))
 	b.pressed.connect(_begin)
-	UI.put(_title, UI.label("No real money, ever. Just a grumpy cephalopod.", 24, Color(1, 1, 1, 0.75), UI.BODY, 8), Rect2(560, 850, 800, 40))
+	var h := BrassButton.make("HOW TO PLAY", "teal", 26)
+	UI.put(_title, h, Rect2(810, 822, 300, 84))
+	h.pressed.connect(coach.toggle_page)
+	_warm_up()
+	UI.put(_title, UI.label("No real money, ever. Just a grumpy cephalopod.", 24, Color(1, 1, 1, 0.75), UI.BODY, 8), Rect2(560, 920, 800, 40))
 
 
 func _begin() -> void:
@@ -232,6 +247,8 @@ func _slide_in(c: Control, from: Vector2) -> void:
 
 func _new_run(run_seed := 0) -> void:
 	run = RunState.new(run_seed)
+	coach.active = not _taught.has("done")
+	run.teaching = coach.active
 	board.reset()
 	machine.set_trinkets(run.trinkets)
 	_water.set_shader_parameter("depth", 0.0)
@@ -277,7 +294,12 @@ func _start_dive() -> void:
 	else:
 		_banner("DIVE %d" % (run.dive + 1), "Catch %s in %d spins" % [UI.number(run.target()), run.spins], UI.GOLD)
 	await _wait(1.1)
+	if coach.active and run.dive == 0:
+		coach.show_card("YOUR GOAL", "Score %d or more. You have %d spins to get there." % [run.target(), run.spins], Vector2(430, 200), Rect2(24, 158, 372, 190), true)
+		await coach.acknowledged
 	_ready_to_spin()
+	if coach.active and run.dive == 0:
+		coach.show_card("SPIN THE REELS", "Click SPIN, press Space, or drag the red ball down.", Vector2(1290, 470), Rect2(1524, 806, 368, 122))
 
 
 func _ready_to_spin() -> void:
@@ -289,7 +311,50 @@ func _ready_to_spin() -> void:
 	_action.enabled = true
 	_action.set_text("SPIN", "SPACE")
 	_hint.text = "Pull the arm"
-	if run.dive == 0 and _teach("pull"): say("Go on. Pull my arm.", 4.0)
+
+
+## After the first spin: what a line is, and the shove that makes one.
+func _coach_shove() -> void:
+	if not coach.active or not _teach("shove"): return
+	var m := run.best_shove()
+	var arrow := Rect2(568 + 150 * m[0] - 30 + (64 if m[1] > 0 else 0), 804, 60, 60)
+	coach.show_card("ALMOST A LINE", "3 of the same in a row pays, starting from the left reel. Click the glowing arrow to move this reel one step.", Vector2(1290 if m[0] < 4 else 40, 470), arrow)
+
+
+func _coach_score() -> void:
+	if not coach.active or not _teach("score"): return
+	if _result.total > 0:
+		coach.show_card("THAT'S A LINE", "Press SCORE to bank it. You could shove again, but the needle at the top left shows the risk: if the machine tilts, you lose this spin.", Vector2(1290, 440), Rect2(1524, 806, 368, 122))
+	else:
+		coach.show_card("NO LINE YET", "Shove again if you like, but now it can tilt and lose the spin. Or press SCORE to move on.", Vector2(1290, 440), Rect2(1524, 806, 368, 122))
+
+
+## Draws the machine and every big letter once behind the loading screen, so the first dive
+## doesn't stop to compile shaders and build glyphs.
+func _warm_up() -> void:
+	machine.visible = true
+	machine.modulate.a = 0.02
+	var ink := Node2D.new()
+	ink.modulate.a = 0.02
+	add_child(ink)
+	for q: Array in [[120, 30], [64, 18], [78, 24], [44, 14], [64, 14], [38, 14], [34, 14], [66, 0], [42, 0], [32, 10], [27, 0]]:
+		var l := UI.label("ABCDEFGHIKLMNOPRSTUVWY 0123456789+x!,./", q[0], Color.WHITE, UI.DISPLAY, q[1])
+		ink.add_child(l)
+	fx.ring(Vector2(960, 500), Color(1, 1, 1, 0.02), 10.0)
+	fx.sparks(Vector2(-300, -300), Color.WHITE, 2)
+	for i in 4: await get_tree().process_frame
+	ink.queue_free()
+	if state == TITLE: machine.visible = false
+	machine.modulate.a = 1.0
+
+
+## If the browser can't keep up (no graphics acceleration, old laptop), drop the costly water.
+func _process(dt: float) -> void:
+	if Time.get_ticks_msec() < 4000 or _drawn_slow < 0.0: return
+	_drawn_slow = _drawn_slow + dt if Engine.get_frames_per_second() < 42.0 else 0.0
+	if _drawn_slow > 2.5:
+		_drawn_slow = -1.0
+		_water.set_shader_parameter("simple", true)
 
 
 func _on_action() -> void:
@@ -298,7 +363,7 @@ func _on_action() -> void:
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
-	if not e.pressed or e.echo: return
+	if not e.pressed or e.echo or coach.waiting: return
 	if e.keycode == KEY_SPACE or e.keycode == KEY_ENTER:
 		if state == TITLE: _begin()
 		elif _action.enabled and _action.visible: _on_action()
@@ -309,6 +374,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func _spin() -> void:
 	if state != READY: return
 	state = SPINNING
+	coach.hide_card()
 	_close_menu()
 	_action.enabled = false
 	_hint.text = ""
@@ -349,8 +415,7 @@ func _spin() -> void:
 	_action.enabled = true
 	_action.set_text("SCORE", "SPACE")
 	_read_reels()
-	if run.dive == 0:
-		if _teach("shove"): say("Close? Shove a reel. First one's free.", 5.0)
+	_coach_shove()
 
 
 ## True if any payable line is still alive after the first `stopped` reels.
@@ -389,9 +454,9 @@ func _read_reels() -> void:
 	if show_maths: panel.set_score(_result.catch, _result.mult, true)
 	else: panel.set_score(0, 1, true)
 	if run.tilted: _hint.text = "TILTED"
-	elif _result.total >= need: _hint.text = "The eye is wide open. That's enough to clear."
+	elif _result.total >= need: _hint.text = "Enough to clear the dive! Press SCORE."
 	elif run.risk() > 0.0: _hint.text = "Next shove: %d%% chance to tilt" % roundi(run.risk() * 100)
-	else: _hint.text = "Drag a reel or use the arrows. This shove is safe."
+	else: _hint.text = "Move a reel with the arrows (first one is free), or press SCORE."
 
 
 func _shove(col: int, dir: int) -> void:
@@ -404,10 +469,11 @@ func _shove(col: int, dir: int) -> void:
 	fx.bubbles(Vector2(600 + 150 * col, 800), 6)
 	machine.eye.blink()
 	if tilt:
+		coach.hide_card()
 		await _tilt()
 		return
 	_read_reels()
-	if run.shoves == 1 and run.dive == 0 and _teach("risk"): say("Now the needle moves. Tilt me and you lose the spin.", 5.0)
+	_coach_score()
 
 
 func _tilt() -> void:
@@ -436,6 +502,7 @@ func _tilt() -> void:
 
 func _score() -> void:
 	state = SCORING
+	coach.hide_card()
 	_action.enabled = false
 	machine.can_shove = false
 	_hint.text = ""
@@ -607,6 +674,8 @@ func _offer_rules() -> void:
 	var sub := UI.label("Pick a plate on the wall. It stays broken all run.", 32, UI.CREAM, UI.BOLD, 10)
 	UI.put(overlay, sub, Rect2(350, 496, 1000, 50))
 	say("Don't you dare.")
+	if coach.active and _teach("rule"):
+		coach.show_card("BREAK A RULE", "These rules hold you back. Point at a bright plate to see what you get, then click one to break it for good.", Vector2(560, 600), Rect2(1524, 104, 368, 646))
 	machine.eye.target_override = board.global_position + Vector2(200, 380)
 	while _picked == "": await get_tree().process_frame
 	head.queue_free()
@@ -621,6 +690,7 @@ func _offer_rules() -> void:
 func _break_rule(id: String) -> void:
 	if state != RULE or _picked != "": return
 	_picked = id
+	coach.hide_card()
 	run.broken[id] = true
 	board.offer([])
 	board.break_rule(id)
@@ -648,6 +718,11 @@ func _open_shop() -> void:
 	shop.position = home - Vector2(0, 950)
 	create_tween().tween_property(shop, "position", home, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Audio.play("bubble", 0.8)
+	if coach.active and _teach("shop"):
+		await _wait(0.7)
+		coach.show_card("THE SHOP", "Spend your coins here. The top cards are charms: they sit on the machine and boost every spin. The lower cards swap a weak symbol for a better one on all five reels.", Vector2(1370, 420), Rect2(486, 122, 828, 462), true)
+		await coach.acknowledged
+		coach.show_card("THEN DIVE", "Press DIVE when you're ready. The next goal is higher. Every third dive has a boss.", Vector2(1370, 560), Rect2(872, 712, 426, 96))
 
 
 func _on_bought(at: Vector2) -> void:
@@ -661,8 +736,11 @@ func _on_bought(at: Vector2) -> void:
 
 
 func _leave_shop() -> void:
-	if state != SHOP: return
+	if state != SHOP or coach.waiting: return
 	state = SPINNING
+	coach.hide_card()
+	coach.active = false
+	_taught["done"] = true
 	_close_menu()
 	_hint.text = ""
 	panel.set_coins(run.coins)
@@ -679,6 +757,7 @@ func _leave_shop() -> void:
 # ---------------------------------------------------------------- endings
 
 func _lost() -> void:
+	coach.hide_card()
 	state = SCORING
 	machine.eye.enrage(0.0)
 	Audio.play("lose")

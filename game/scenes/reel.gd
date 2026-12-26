@@ -19,6 +19,7 @@ var ink := [0.0, 0.0, 0.0]        ## ink cover, 0..1
 var dim := 0.0
 var _tween: Tween
 var _tick := 0
+var _drawn: Array = []
 var _grab := Vector2.INF
 static var _art := {}
 static var _blur := {}
@@ -84,7 +85,11 @@ func _process(dt: float) -> void:
 			_tick = t
 			if col % 2 == 0: Audio.play("tick", randf_range(0.9, 1.1), -10.0)
 	for r in 3: bump[r] = move_toward(bump[r], 0.0, dt * 3.2)
-	queue_redraw()
+	# a reel at rest is already on screen; only redraw it when something about it changed
+	var now := [pos, bump.duplicate(), lit.duplicate(), ink.duplicate(), dim, strip.hash()]
+	if now != _drawn or spinning:
+		_drawn = now
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -120,7 +125,7 @@ func _draw_ink(c: Vector2, amount: float, row: int) -> void:
 	var pts := PackedVector2Array()
 	for i in 40:
 		var a := TAU * i / 40.0
-		var wob := 1.0 + 0.16 * sin(a * 3.0 + col * 2.0 + row) + 0.10 * sin(a * 7.0 + row * 3.0) + 0.02 * sin(Time.get_ticks_msec() * 0.003 + a * 4.0)
+		var wob := 1.0 + 0.16 * sin(a * 3.0 + col * 2.0 + row) + 0.10 * sin(a * 7.0 + row * 3.0)
 		pts.append(c + Vector2(cos(a) * 66.0, sin(a) * 62.0) * wob * amount)
 	draw_colored_polygon(pts, Color("150a24"))
 	draw_circle(c + Vector2(-20, -24) * amount, 11.0 * amount, Color(0.45, 0.35, 0.65, 0.55))

@@ -83,7 +83,7 @@ Known rough edges, in the order I would fix them:
 
 Open `game/project.godot` in Godot 4.8 and press F5, or export with the included Web preset.
 
-    godot --path game -- --test    # plays the opening with real mouse events and checks 17 things
+    godot --path game -- --test    # plays the opening with real mouse events and checks 20 things
 
 Fonts: Bowlby One SC and Barlow Semi Condensed (SIL Open Font License). Music is played through the FluidR3
 soundfont (MIT). Everything else was made for this project.

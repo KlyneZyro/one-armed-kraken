@@ -5,7 +5,7 @@ class_name Trinkets
 
 const DATA := {
 	"hook": {"name": "Rusty Hook", "price": 4, "text": "+5 mult for each Herring line."},
-	"pump": {"name": "Bilge Pump", "price": 4, "text": "+15 catch for every Barnacle in view."},
+	"pump": {"name": "Bilge Pump", "price": 4, "text": "+15 points for every Barnacle in view."},
 	"bolts": {"name": "Loose Bolts", "price": 5, "text": "One more safe shove every spin."},
 	"sealegs": {"name": "Sea Legs", "price": 5, "text": "+3 mult for each shove this spin."},
 	"compass": {"name": "Cracked Compass", "price": 6, "text": "x2 mult if you didn't shove."},
@@ -15,7 +15,7 @@ const DATA := {
 	"bell": {"name": "Ship's Bell", "price": 6, "text": "The first line scores twice."},
 	"map": {"name": "Treasure Map", "price": 5, "text": "+1 mult for every 2 doubloons you hold."},
 	"lighthouse": {"name": "Lighthouse", "price": 5, "text": "+4 mult for each Lantern that scores."},
-	"cannonballs": {"name": "Cannonballs", "price": 4, "text": "+20 catch for each Anchor that scores."},
+	"cannonballs": {"name": "Cannonballs", "price": 4, "text": "+20 points for each Anchor that scores."},
 	"crown": {"name": "Coral Crown", "price": 7, "text": "x2 mult for each line of 4 or more."},
 	"shipbottle": {"name": "Ship in a Bottle", "price": 5, "text": "+6 mult for every line after the first."},
 	"roger": {"name": "Jolly Roger", "price": 7, "text": "x0.5 more mult for every broken rule."},

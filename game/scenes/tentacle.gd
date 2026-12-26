@@ -3,7 +3,7 @@ extends Node2D
 ## One rendered tentacle bent along any curve. Free ones sway; posed ones follow the points they get.
 
 const TEX := preload("res://art/tentacle.png")
-const JOINTS := 26
+const JOINTS := 20
 
 @export var length := 700.0
 @export var width := 130.0
@@ -21,7 +21,7 @@ var _line := Line2D.new()
 func _ready() -> void:
 	_line.texture = TEX
 	_line.texture_mode = Line2D.LINE_TEXTURE_STRETCH
-	_line.joint_mode = Line2D.LINE_JOINT_ROUND
+	_line.joint_mode = Line2D.LINE_JOINT_SHARP
 	add_child(_line)
 
 

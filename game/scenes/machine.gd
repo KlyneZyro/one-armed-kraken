@@ -31,6 +31,7 @@ var _gauge_layer := Node2D.new()
 var _grip: Tentacle
 var _grip_amount := 0.0
 var _time := 0.0
+var _redraw := 0.0
 
 
 func _ready() -> void:
@@ -172,9 +173,13 @@ func _process(dt: float) -> void:
 		arrows[i].scale = arrows[i].scale.lerp(Vector2(s, s), 1.0 - exp(-dt * 18.0))
 	_grip.visible = _grip_amount > 0.02
 	if _grip.visible: _pose_grip()
-	_line_layer.queue_redraw()
-	_bulb_layer.queue_redraw()
-	_gauge_layer.queue_redraw()
+	# bulbs, gauges and lines read fine at 30 a second
+	_redraw += dt
+	if _redraw > 0.032:
+		_redraw = 0.0
+		_line_layer.queue_redraw()
+		_bulb_layer.queue_redraw()
+		_gauge_layer.queue_redraw()
 
 
 func _pose_grip() -> void:

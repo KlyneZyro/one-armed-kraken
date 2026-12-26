@@ -21,6 +21,7 @@ func _w(t: float) -> Signal: return get_tree().create_timer(t).timeout
 
 func _play(seed_: int, dives: int) -> void:
 	await _w(1.6)
+	main._taught["done"] = true   # no tutorial cards on autopilot
 	main._begin()
 	while main.state == 0 or main.state == 2: await _w(0.1)
 	main.run.rng.seed = seed_

@@ -9,7 +9,7 @@ const DATA := {
 	"nautilus": {"name": "Nautilus", "value": 6, "text": "Grows by 4 for good, every time it scores."},
 	"doubloon": {"name": "Doubloon", "value": 5, "text": "Pays 1 doubloon when it scores."},
 	"pearl": {"name": "Pearl", "value": 25, "text": "Simply worth a lot."},
-	"mine": {"name": "Sea Mine", "value": 10, "text": "Blows up touching Barnacles for +25 each. They stay gone."},
+	"mine": {"name": "Sea Mine", "value": 10, "text": "Blows up touching Barnacles for +25 each."},
 	"eye": {"name": "Kraken Eye", "value": 10, "text": "Wild. Matches anything."},
 	"barnacle": {"name": "Barnacle", "value": 0, "text": "Worthless. For now."},
 }

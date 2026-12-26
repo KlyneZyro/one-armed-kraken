@@ -19,10 +19,13 @@ class Plate extends Control:
 	var nailed := 0.0
 	var seed_ := 0.0
 	var gone := false
+	var _was: Array = [0.0, false, 0.0]
 
 	func _process(dt: float) -> void:
+		var busy: bool = offered or (fall >= 0.0 and fall < 1.7) or hot != _was[0] or gone != _was[1] or nailed != _was[2]
+		_was = [hot, gone, nailed]
 		if fall >= 0.0: fall += dt
-		queue_redraw()
+		if busy: queue_redraw()
 
 	func _draw() -> void:
 		var wob := (0.018 * sin(Time.get_ticks_msec() * 0.013 + seed_) + 0.0) if offered else 0.0
@@ -100,6 +103,7 @@ func offer(rules: Array) -> void:
 	for id: String in _slots:
 		var p: Plate = _slots[id].plate
 		p.offered = id in rules
+		p.queue_redraw()
 		p.hot = 0.0
 		p.mouse_default_cursor_shape = CURSOR_POINTING_HAND if p.offered else CURSOR_ARROW
 		var off := not rules.is_empty() and not p.offered

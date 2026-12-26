@@ -17,8 +17,10 @@ var _fill := 0.0
 var _fill_to := 0.0
 var _shown := 0.0
 var _bank := 0.0
+var _goal := 0
 var _dive_n := 0
 var _time := 0.0
+var _redraw := 0.0
 
 
 func _ready() -> void:
@@ -28,7 +30,7 @@ func _ready() -> void:
 	UI.put(self, back, Rect2(0, 0, 392, 752))
 	_title = UI.put(self, UI.label("", 31, UI.GOLD), Rect2(0, 24, 392, 44))
 	_dive = UI.put(self, UI.label("", 21, UI.CREAM, UI.BOLD), Rect2(0, 98, 392, 28))
-	UI.put(self, UI.label("THE HOUSE WANTS", 21, UI.CREAM, UI.BOLD), Rect2(0, 138, 392, 28))
+	UI.put(self, UI.label("SCORE GOAL", 21, UI.CREAM, UI.BOLD), Rect2(0, 138, 392, 28))
 	_target = UI.put(self, UI.label("", 66), Rect2(0, 162, 392, 84))
 	var tube := Node2D.new()
 	tube.draw.connect(_draw_tube.bind(tube))
@@ -36,7 +38,7 @@ func _ready() -> void:
 	_pips.draw.connect(_draw_pips)
 	add_child(_pips)
 	_banked = UI.put(self, UI.label("0", 34, Color.WHITE, UI.DISPLAY, 10), WATER)
-	UI.put(self, UI.label("CATCH", 20, UI.CREAM, UI.BOLD), Rect2(30, 350, 150, 26))
+	UI.put(self, UI.label("POINTS", 20, UI.CREAM, UI.BOLD), Rect2(30, 350, 150, 26))
 	UI.put(self, UI.label("MULT", 20, UI.CREAM, UI.BOLD), Rect2(212, 350, 150, 26))
 	for q: Array in [[30, Color("15766f")], [212, Color("a92519")]]:
 		var box := Panel.new()
@@ -69,6 +71,7 @@ func set_dive(run: RunState) -> void:
 	UI.pop(_target, 1.4, 0.4)
 	_bank = 0.0
 	_shown = 0.0
+	_goal = run.target()
 	_fill_to = 0.0
 	var b := run.boss()
 	_boss.text = Rules.BOSSES[b].name if b else "NEXT: " + Rules.BOSSES[RunState.BOSS_ORDER[run.depth()]].name
@@ -113,9 +116,15 @@ func _process(dt: float) -> void:
 	_fill = lerpf(_fill, _fill_to, 1.0 - exp(-dt * 5.0))
 	_shown = lerpf(_shown, _bank, 1.0 - exp(-dt * 9.0))
 	if absf(_shown - _bank) < 1.0: _shown = _bank
-	_banked.text = UI.number(_shown)
-	get_child(_banked.get_index() - 2).queue_redraw()
-	_pips.queue_redraw()
+	var t := "%s / %s" % [UI.number(_shown), UI.number(_goal)]
+	if t != _banked.text:
+		_banked.text = t
+		_banked.add_theme_font_size_override("font_size", 32 if t.length() < 12 else 25)
+	_redraw += dt
+	if _redraw > 0.032:
+		_redraw = 0.0
+		get_child(_banked.get_index() - 2).queue_redraw()
+		_pips.queue_redraw()
 
 
 func _draw_pips() -> void:

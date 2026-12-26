@@ -1,11 +1,16 @@
 class_name FX
 extends Node2D
 ## Particles and floating numbers. Everything is one flat array drawn in a single node.
+## Particles are plain textured quads: drawing circles and arcs here cost 30 ms a frame on the web.
+
+const MAX_BITS := 260
+const BUBBLE := preload("res://art/bubble.png")
 
 var _bits: Array = []
 var _light := Node2D.new()
 var _time := 0.0
 var bubble_rush := 0.0
+var _owed := 0.0
 
 
 func _ready() -> void:
@@ -40,7 +45,7 @@ func shards(at: Vector2, color: Color, count := 22) -> void:
 
 
 func bubbles(at: Vector2, count := 10, spread := 40.0) -> void:
-	for i in count:
+	for i in mini(count, MAX_BITS - _bits.size()):
 		_bits.append({"k": "bubble", "p": at + Vector2(randf_range(-spread, spread), randf_range(-spread, spread) * 0.4), "v": Vector2(randf_range(-30, 30), randf_range(-260, -90)), "g": -120.0, "life": randf_range(1.2, 3.2), "age": 0.0, "c": Color(0.75, 1, 0.97), "s": randf_range(4, 17)})
 
 
@@ -63,9 +68,16 @@ func popup(at: Vector2, text: String, color: Color, size := 40) -> void:
 
 func _process(dt: float) -> void:
 	_time += dt
-	if randf() < dt * (5.0 + bubble_rush * 240.0):
-		bubbles(Vector2(randf_range(0, 1920), 1100), 1 + int(bubble_rush * 8.0), 60.0 + 700.0 * bubble_rush)
-		if bubble_rush > 0.1: _bits[-1].v.y *= 5.0
+	_owed += dt * (3.0 + bubble_rush * 130.0)
+	while _owed >= 1.0:
+		_owed -= 1.0
+		if _bits.size() >= MAX_BITS: continue
+		bubbles(Vector2(randf_range(0, 1920), 1110), 1)
+		if bubble_rush > 0.1:
+			var b: Dictionary = _bits[-1]
+			b.v.y = randf_range(-1500, -700)
+			b.s = randf_range(8, 30)
+			b.life = 1.4
 	var keep: Array = []
 	for b: Dictionary in _bits:
 		b.age += dt
@@ -79,6 +91,7 @@ func _process(dt: float) -> void:
 				b.p += b.v * dt
 				if b.k == "bubble": b.p.x += sin(_time * 4.0 + b.s) * 0.6
 		keep.append(b)
+	if keep.is_empty() and _bits.is_empty(): return
 	_bits = keep
 	queue_redraw()
 	_light.queue_redraw()
@@ -90,10 +103,7 @@ func _draw() -> void:
 		var k: float = b.age / b.life
 		match b.k:
 			"bubble":
-				var a := 0.5 * (1.0 - k)
-				draw_circle(b.p, b.s, Color(b.c, a * 0.22))
-				draw_arc(b.p, b.s, 0, TAU, 18, Color(b.c, a), 1.6, true)
-				draw_circle(b.p + Vector2(-0.35, -0.35) * b.s, b.s * 0.2, Color(1, 1, 1, a))
+				draw_texture_rect(BUBBLE, Rect2(b.p - Vector2(b.s, b.s), Vector2(b.s, b.s) * 2.0), false, Color(1, 1, 1, 0.65 * (1.0 - k)))
 			"shard":
 				draw_set_transform(b.p, b.spin * b.age, Vector2.ONE)
 				draw_colored_polygon(PackedVector2Array([Vector2(-b.s, -b.s * 0.5), Vector2(b.s * 0.8, -b.s * 0.3), Vector2(b.s * 0.2, b.s * 0.7)]), Color(b.c, 1.0 - k * k))
@@ -112,4 +122,4 @@ func _draw_light() -> void:
 			var s: float = b.s * (1.0 - k)
 			_light.draw_texture_rect(UI.glow(), Rect2(b.p - Vector2(s, s), Vector2(s, s) * 2), false, Color(b.c, 1.0 - k))
 		elif b.k == "ring":
-			_light.draw_arc(b.p, b.s * ease(k, 0.35), 0, TAU, 48, Color(b.c, (1.0 - k) * 0.8), 10.0 * (1.0 - k) + 1.0, true)
+			_light.draw_arc(b.p, b.s * ease(k, 0.35), 0, TAU, 40, Color(b.c, (1.0 - k) * 0.8), 10.0 * (1.0 - k) + 1.0)
