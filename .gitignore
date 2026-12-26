@@ -5,3 +5,4 @@ web/
 __pycache__/
 audio_src/*.wav
 *.avi
+art_page/
