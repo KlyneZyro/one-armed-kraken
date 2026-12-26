@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Armed Kraken</title>
+<meta name="description" content="A 2D roguelike slot machine built in Godot. Six House Rules. Break them.">
+<meta property="og:title" content="One-Armed Kraken">
+<meta property="og:description" content="A 2D roguelike slot machine built in Godot. Six House Rules. Break them.">
+<meta property="og:image" content="cover.jpg">
+<link rel="icon" href="index.icon.png">
+<style>
+html,body{margin:0;height:100%;background:#030d11;overflow:hidden;touch-action:none}
+canvas{display:block;outline:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:26px;background:#030d11 radial-gradient(circle at 50% 30%,#0d4a4d,#030d11 70%);color:#f6e2b8;font:600 18px/1.4 system-ui,sans-serif;transition:opacity .5s}
+#eye{width:110px;height:110px;border-radius:50%;background:#f6e2b8;box-shadow:0 0 0 12px #b8792b,0 0 0 16px #5a3510;display:grid;place-items:center}
+#eye i{width:60px;height:60px;border-radius:50%;background:radial-gradient(ellipse 9px 26px at center,#120508 97%,transparent),#ef7a14;animation:look 2.4s ease-in-out infinite}
+@keyframes look{0%,100%{transform:translateX(-18px)}50%{transform:translateX(18px)}}
+#bar{width:280px;height:16px;border:3px solid #b8792b;border-radius:10px;overflow:hidden}#bar b{display:block;height:100%;width:0;background:#e8402f}
+#msg{max-width:480px;text-align:center}
+@media (prefers-reduced-motion:reduce){#eye i{animation:none}}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0">This game needs a browser with canvas support.</canvas>
+<div id="load"><div id="eye"><i></i></div><div id="bar"><b></b></div><div id="msg">Waking the kraken</div></div>
+<script src="$GODOT_URL"></script>
+<script>
+const engine = new Engine($GODOT_CONFIG), load = document.getElementById('load'), msg = document.getElementById('msg');
+const missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
+if (missing.length) msg.textContent = 'This browser is missing: ' + missing.join(', ');
+else engine.startGame({onProgress: (a, b) => { if (b > 0) document.querySelector('#bar b').style.width = 100 * a / b + '%'; }})
+  .then(() => { load.style.opacity = 0; setTimeout(() => load.remove(), 500); }, e => { msg.textContent = 'Could not start: ' + (e.message || e); });
+</script>
+</body>
+</html>

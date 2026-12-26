@@ -1,0 +1,7 @@
+.godot/
+web/
+*.mid
+*.wav.import.tmp
+__pycache__/
+audio_src/*.wav
+*.avi

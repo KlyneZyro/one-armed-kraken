@@ -1,0 +1,98 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scenes/main.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/machine.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/lever.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/tentacle.gd" id="4"]
+[ext_resource type="Script" path="res://scenes/score_panel.gd" id="5"]
+[ext_resource type="Script" path="res://scenes/rule_board.gd" id="6"]
+[ext_resource type="Script" path="res://scenes/fx.gd" id="7"]
+[ext_resource type="Script" path="res://scenes/shop.gd" id="8"]
+[ext_resource type="Shader" path="res://shaders/water.gdshader" id="9"]
+[ext_resource type="Texture2D" path="res://art/backdrop.png" id="10"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("9")
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+material = SubResource("water")
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("10")
+expand_mode = 1
+
+[node name="Limbs" type="Node2D" parent="."]
+
+[node name="LeftLow" type="Node2D" parent="Limbs"]
+position = Vector2(560, 980)
+script = ExtResource("4")
+length = 640.0
+width = 150.0
+angle = 3.3
+curl = 1.9
+
+[node name="LeftHigh" type="Node2D" parent="Limbs"]
+position = Vector2(560, 420)
+script = ExtResource("4")
+length = 430.0
+width = 100.0
+angle = 3.7
+curl = -2.6
+phase = 2.0
+
+[node name="RightLow" type="Node2D" parent="Limbs"]
+position = Vector2(1260, 1000)
+script = ExtResource("4")
+length = 660.0
+width = 150.0
+angle = -0.12
+curl = -2.0
+phase = 4.0
+
+[node name="RightHigh" type="Node2D" parent="Limbs"]
+position = Vector2(1240, 300)
+script = ExtResource("4")
+length = 400.0
+width = 95.0
+angle = -0.75
+curl = -2.4
+phase = 1.0
+
+[node name="Machine" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Lever" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="ScorePanel" type="Control" parent="."]
+offset_left = 14.0
+offset_top = 24.0
+offset_right = 406.0
+offset_bottom = 776.0
+script = ExtResource("5")
+
+[node name="RuleBoard" type="Control" parent="."]
+offset_left = 1506.0
+offset_top = 24.0
+offset_right = 1908.0
+offset_bottom = 776.0
+script = ExtResource("6")
+
+[node name="Shop" type="Control" parent="."]
+offset_left = 450.0
+offset_top = 30.0
+offset_right = 1350.0
+offset_bottom = 842.0
+script = ExtResource("8")
+
+[node name="Overlay" type="Control" parent="."]
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="FX" type="Node2D" parent="."]
+script = ExtResource("7")
